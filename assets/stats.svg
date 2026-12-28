@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1624 300" width="1624" height="300" role="img" aria-label="7 C projects, 5,700+ lines of C, 30 chat clients on 1 thread, chat app runs on 3 platforms"><title>7 C projects, 5,700+ lines of C, 30 chat clients on 1 thread, chat app runs on 3 platforms</title><style>@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style><defs>
+<radialGradient id="hls0" gradientUnits="userSpaceOnUse" cx="58.92" cy="8" r="250"><stop offset="0" stop-color="#EE6078" stop-opacity=".75"/><stop offset="1" stop-color="#EE6078" stop-opacity="0"/></radialGradient>
+<radialGradient id="dps0" gradientUnits="userSpaceOnUse" cx="403" cy="258" r="273.7"><stop offset="0" stop-color="#7F0F25" stop-opacity=".85"/><stop offset="1" stop-color="#7F0F25" stop-opacity="0"/></radialGradient>
+<linearGradient id="eds0" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+<clipPath id="cps0"><rect x="12" y="8" width="391" height="250" rx="40"/></clipPath>
+<filter id="shs0" x="-10%" y="-10%" width="120%" height="135%"><feGaussianBlur stdDeviation="11"/></filter></defs>
+<rect x="24" y="26" width="367" height="244" rx="40" fill="#7F0F25" opacity=".5" filter="url(#shs0)"/>
+<rect x="12" y="8" width="391" height="250" rx="40" fill="#C41E3D"/>
+<g clip-path="url(#cps0)"><rect x="12" y="8" width="391" height="250" fill="url(#hls0)"/><rect x="12" y="8" width="391" height="250" fill="url(#dps0)"/>
+<path d="M12 8H403V33.0Q187.95000000000002 38.0 12 93.0Z" fill="#fff" opacity=".10"/></g>
+<rect x="13.5" y="9.5" width="388" height="247" rx="38.5" fill="none" stroke="url(#eds0)" stroke-width="3"/><text x="207.5" y="142" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="86" font-weight="800" fill="#fff" text-anchor="middle" xml:space="preserve" >7</text><text x="207.5" y="204" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#fff" text-anchor="middle" xml:space="preserve" >C projects</text><defs>
+<radialGradient id="hls1" gradientUnits="userSpaceOnUse" cx="461.92" cy="8" r="250"><stop offset="0" stop-color="#3BB3A6" stop-opacity=".75"/><stop offset="1" stop-color="#3BB3A6" stop-opacity="0"/></radialGradient>
+<radialGradient id="dps1" gradientUnits="userSpaceOnUse" cx="806" cy="258" r="273.7"><stop offset="0" stop-color="#064A44" stop-opacity=".85"/><stop offset="1" stop-color="#064A44" stop-opacity="0"/></radialGradient>
+<linearGradient id="eds1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+<clipPath id="cps1"><rect x="415" y="8" width="391" height="250" rx="40"/></clipPath>
+<filter id="shs1" x="-10%" y="-10%" width="120%" height="135%"><feGaussianBlur stdDeviation="11"/></filter></defs>
+<rect x="427" y="26" width="367" height="244" rx="40" fill="#064A44" opacity=".5" filter="url(#shs1)"/>
+<rect x="415" y="8" width="391" height="250" rx="40" fill="#0B766C"/>
+<g clip-path="url(#cps1)"><rect x="415" y="8" width="391" height="250" fill="url(#hls1)"/><rect x="415" y="8" width="391" height="250" fill="url(#dps1)"/>
+<path d="M415 8H806V33.0Q590.95 38.0 415 93.0Z" fill="#fff" opacity=".10"/></g>
+<rect x="416.5" y="9.5" width="388" height="247" rx="38.5" fill="none" stroke="url(#eds1)" stroke-width="3"/><text x="610.5" y="142" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="86" font-weight="800" fill="#fff" text-anchor="middle" xml:space="preserve" >5,700+</text><text x="610.5" y="204" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#fff" text-anchor="middle" xml:space="preserve" >lines of C</text><defs>
+<radialGradient id="hls2" gradientUnits="userSpaceOnUse" cx="864.92" cy="8" r="250"><stop offset="0" stop-color="#E59A45" stop-opacity=".75"/><stop offset="1" stop-color="#E59A45" stop-opacity="0"/></radialGradient>
+<radialGradient id="dps2" gradientUnits="userSpaceOnUse" cx="1209" cy="258" r="273.7"><stop offset="0" stop-color="#6B3500" stop-opacity=".85"/><stop offset="1" stop-color="#6B3500" stop-opacity="0"/></radialGradient>
+<linearGradient id="eds2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+<clipPath id="cps2"><rect x="818" y="8" width="391" height="250" rx="40"/></clipPath>
+<filter id="shs2" x="-10%" y="-10%" width="120%" height="135%"><feGaussianBlur stdDeviation="11"/></filter></defs>
+<rect x="830" y="26" width="367" height="244" rx="40" fill="#6B3500" opacity=".5" filter="url(#shs2)"/>
+<rect x="818" y="8" width="391" height="250" rx="40" fill="#A85400"/>
+<g clip-path="url(#cps2)"><rect x="818" y="8" width="391" height="250" fill="url(#hls2)"/><rect x="818" y="8" width="391" height="250" fill="url(#dps2)"/>
+<path d="M818 8H1209V33.0Q993.95 38.0 818 93.0Z" fill="#fff" opacity=".10"/></g>
+<rect x="819.5" y="9.5" width="388" height="247" rx="38.5" fill="none" stroke="url(#eds2)" stroke-width="3"/><text x="1013.5" y="142" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="86" font-weight="800" fill="#fff" text-anchor="middle" xml:space="preserve" >30</text><text x="1013.5" y="204" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#fff" text-anchor="middle" xml:space="preserve" >chat clients, 1 thread</text><defs>
+<radialGradient id="hls3" gradientUnits="userSpaceOnUse" cx="1267.92" cy="8" r="250"><stop offset="0" stop-color="#5B86F5" stop-opacity=".75"/><stop offset="1" stop-color="#5B86F5" stop-opacity="0"/></radialGradient>
+<radialGradient id="dps3" gradientUnits="userSpaceOnUse" cx="1612" cy="258" r="273.7"><stop offset="0" stop-color="#12338F" stop-opacity=".85"/><stop offset="1" stop-color="#12338F" stop-opacity="0"/></radialGradient>
+<linearGradient id="eds3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+<clipPath id="cps3"><rect x="1221" y="8" width="391" height="250" rx="40"/></clipPath>
+<filter id="shs3" x="-10%" y="-10%" width="120%" height="135%"><feGaussianBlur stdDeviation="11"/></filter></defs>
+<rect x="1233" y="26" width="367" height="244" rx="40" fill="#12338F" opacity=".5" filter="url(#shs3)"/>
+<rect x="1221" y="8" width="391" height="250" rx="40" fill="#1D4ED8"/>
+<g clip-path="url(#cps3)"><rect x="1221" y="8" width="391" height="250" fill="url(#hls3)"/><rect x="1221" y="8" width="391" height="250" fill="url(#dps3)"/>
+<path d="M1221 8H1612V33.0Q1396.95 38.0 1221 93.0Z" fill="#fff" opacity=".10"/></g>
+<rect x="1222.5" y="9.5" width="388" height="247" rx="38.5" fill="none" stroke="url(#eds3)" stroke-width="3"/><text x="1416.5" y="142" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="86" font-weight="800" fill="#fff" text-anchor="middle" xml:space="preserve" >3</text><text x="1416.5" y="204" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" font-size="31" font-weight="600" fill="#fff" text-anchor="middle" xml:space="preserve" >chat app platforms</text></svg>

@@ -1,0 +1,243 @@
+"""Draws the SVG artwork used by the profile README. Run: python3 tools/make_profile.py"""
+import os
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
+SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
+MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
+# name: (base, light reflection, deep edge), one colour family each
+HUES = {
+    "cobalt": ("#1D4ED8", "#5B86F5", "#12338F"),
+    "rose":   ("#C41E3D", "#EE6078", "#7F0F25"),
+    "teal":   ("#0B766C", "#3BB3A6", "#064A44"),
+    "amber":  ("#A85400", "#E59A45", "#6B3500"),
+    "green":  ("#1F7A3D", "#55B877", "#0F4A22"),
+    "brick":  ("#B93C10", "#EC7E55", "#742206"),
+    "slate":  ("#3A4A60", "#7B8DA6", "#1E2938"),
+    "navy":   ("#13254F", "#3A568F", "#0A1530"),
+}
+CALM = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
+
+
+def t(x, y, s, size, weight=400, fill="#fff", font=SANS, anchor="start", extra=""):
+    s = s.replace("&", "&amp;").replace("<", "&lt;")
+    return (f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{weight}" '
+            f'fill="{fill}" text-anchor="{anchor}" xml:space="preserve" {extra}>{s}</text>')
+
+
+def svg(w, h, body, label, css=""):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img" '
+            f'aria-label="{label}"><title>{label}</title><style>{css}{CALM}</style>{body}</svg>\n')
+
+
+def candy(i, x, y, w, h, r, hue):
+    """Glossy single-hue surface: reflection top left, depth bottom right, bright edge, tinted shadow."""
+    base, light, deep = HUES[hue]
+    return f'''<defs>
+<radialGradient id="hl{i}" gradientUnits="userSpaceOnUse" cx="{x+w*.12}" cy="{y}" r="{max(w*.55,h)}"><stop offset="0" stop-color="{light}" stop-opacity=".75"/><stop offset="1" stop-color="{light}" stop-opacity="0"/></radialGradient>
+<radialGradient id="dp{i}" gradientUnits="userSpaceOnUse" cx="{x+w}" cy="{y+h}" r="{max(w*.7,h)}"><stop offset="0" stop-color="{deep}" stop-opacity=".85"/><stop offset="1" stop-color="{deep}" stop-opacity="0"/></radialGradient>
+<linearGradient id="ed{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".35" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/></linearGradient>
+<clipPath id="cp{i}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}"/></clipPath>
+<filter id="sh{i}" x="-10%" y="-10%" width="120%" height="135%"><feGaussianBlur stdDeviation="11"/></filter></defs>
+<rect x="{x+12}" y="{y+18}" width="{w-24}" height="{h-6}" rx="{r}" fill="{deep}" opacity=".5" filter="url(#sh{i})"/>
+<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{base}"/>
+<g clip-path="url(#cp{i})"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#hl{i})"/><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#dp{i})"/>
+<path d="M{x} {y}H{x+w}V{y+h*.10}Q{x+w*.45} {y+h*.12} {x} {y+h*.34}Z" fill="#fff" opacity=".10"/></g>
+<rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="{r-1.5}" fill="none" stroke="url(#ed{i})" stroke-width="3"/>'''
+
+
+def bar(x, y, w, h=12, o=.55, extra=""):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{h/2}" fill="#fff" opacity="{o}" {extra}/>'
+
+
+# ---- live illustrations, drawn in a 250 x 250 panel ----
+def art_chat():
+    def bub(y, x, w, c, tail):
+        tl = f'M{x+22} {y+46}l-14 18 32 -18z' if tail == "l" else f'M{x+w-22} {y+46}l14 18 -32 -18z'
+        return (f'<g class="{c}"><rect x="{x}" y="{y}" width="{w}" height="52" rx="20" fill="#fff" opacity=".94"/><path d="{tl}" fill="#fff" opacity=".94"/>'
+                f'<rect x="{x+20}" y="{y+20}" width="{w-40}" height="12" rx="6" fill="#1D4ED8" opacity=".75"/></g>')
+    return (bub(24, 22, 142, "b1", "l") + bub(98, 92, 136, "b2", "r") + bub(172, 22, 116, "b3", "l"),
+            "@keyframes pop{0%,8%{opacity:.25}16%,88%{opacity:1}100%{opacity:.25}}.b1,.b2,.b3{animation:pop 6s infinite}.b2{animation-delay:.9s}.b3{animation-delay:1.8s}")
+
+
+def art_shell():
+    return (t(20, 58, "$ ls | wc -l", 27, 600, font=MONO) + t(20, 98, "7", 27, 600, "#BFF3CF", MONO)
+            + t(20, 138, "$ jobs", 27, 600, font=MONO) + t(20, 178, "[1] sleep", 27, 600, "#BFF3CF", MONO)
+            + t(20, 218, "$", 27, 600, font=MONO) + '<rect class="cur" x="52" y="196" width="16" height="28" rx="2" fill="#fff"/>',
+            "@keyframes bl{0%,49%{opacity:1}50%,100%{opacity:0}}.cur{animation:bl 1.1s infinite}")
+
+
+def art_tftp():
+    def box(y, s):
+        return (f'<rect x="25" y="{y}" width="200" height="58" rx="16" fill="#fff" opacity=".94"/>'
+                + t(125, y+38, s, 26, 700, "#5E2F00", anchor="middle"))
+    pk = "".join(f'<rect class="p{i}" x="{x}" y="{y}" width="24" height="24" rx="6" fill="#fff"/>' for i, x, y in ((1, 72, 92), (2, 72, 128), (3, 154, 112)))
+    return (box(20, "Client") + box(172, "Server") + pk,
+            "@keyframes dn{0%{transform:translateY(-14px);opacity:0}20%,80%{opacity:1}100%{transform:translateY(22px);opacity:0}}"
+            "@keyframes up{0%{transform:translateY(34px);opacity:0}20%,80%{opacity:1}100%{transform:translateY(-22px);opacity:0}}"
+            ".p1{animation:dn 1.8s infinite linear}.p2{animation:dn 1.8s infinite linear;animation-delay:.6s}.p3{animation:up 1.8s infinite linear;animation-delay:.3s}")
+
+
+def art_steg():
+    b, n = "", 0
+    for r in range(6):
+        for c in range(6):
+            o = (.22, .5, .34, .7, .42, .28, .6)[(r*5 + c*3 + r*c) % 7]
+            k = (r*7 + c*11) % 9 == 0
+            n += k
+            b += f'<rect {"class=%ck%d%c" % (34, n % 3, 34) if k else ""} x="{23+c*35}" y="{23+r*35}" width="29" height="29" rx="7" fill="#fff" opacity="{.95 if k else o}"/>'
+    return b, "@keyframes fl{0%,60%{opacity:.95}80%{opacity:.2}100%{opacity:.95}}.k0,.k1,.k2{animation:fl 3s infinite}.k1{animation-delay:1s}.k2{animation-delay:2s}"
+
+
+def art_search():
+    rows = "".join(bar(24, 32+i*34, w, 14, .45) for i, w in enumerate((180, 140, 196, 120, 170, 90)))
+    hit = '<rect x="18" y="94" width="120" height="26" rx="8" fill="#fff" opacity=".96"/><rect x="28" y="101" width="100" height="12" rx="6" fill="#B93C10"/>'
+    lens = '<g class="ln"><circle cx="150" cy="142" r="38" fill="#fff" fill-opacity=".18" stroke="#fff" stroke-width="13"/><path d="M179 171l32 32" stroke="#fff" stroke-width="17" stroke-linecap="round"/></g>'
+    return rows + hit + lens, "@keyframes mv{0%,100%{transform:translate(0,0)}50%{transform:translate(-22px,-20px)}}.ln{animation:mv 5s infinite ease-in-out}"
+
+
+def art_calc():
+    k = "".join(f'<rect x="{20+c*54}" y="{104+r*46}" width="46" height="38" rx="10" fill="#fff" opacity="{.95 if (r, c) != (2, 3) else 1}"/>'
+                + t(43+c*54, 131+r*46, "789/456x123+"[r*4+c], 24, 700, "#7F0F25", anchor="middle") for r in range(3) for c in range(4))
+    return ('<rect x="20" y="20" width="208" height="72" rx="12" fill="#000" opacity=".35"/>'
+            + t(218, 48, "2 ^ 64 =", 18, 600, "#FFD9DF", MONO, "end") + t(218, 78, "18446744073709551616", 15.5, 700, font=MONO, anchor="end")
+            + k + '<rect class="pr" x="182" y="196" width="46" height="38" rx="10" fill="#7F0F25" opacity=".0"/>',
+            "@keyframes ps{0%,70%,100%{opacity:0}78%,86%{opacity:.4}}.pr{animation:ps 3s infinite}")
+
+
+def art_book():
+    r = "".join(f'<rect x="20" y="{22+i*72}" width="210" height="60" rx="16" fill="#fff" opacity=".18"/>'
+                f'<circle cx="52" cy="{44+i*72}" r="8" fill="#fff"/><path d="M36 {68+i*72}a16 13 0 0 1 32 0z" fill="#fff"/>'
+                + bar(84, 38+i*72, 124-i*14, 11, .95) + bar(84, 57+i*72, 88, 9, .55) for i in range(3))
+    return r + '<rect class="sl" x="20" y="22" width="210" height="60" rx="16" fill="none" stroke="#fff" stroke-width="4"/>', \
+        "@keyframes st{0%,28%{transform:translateY(0)}33%,61%{transform:translateY(72px)}66%,94%{transform:translateY(144px)}100%{transform:translateY(0)}}.sl{animation:st 6s infinite ease-in-out}"
+
+
+CARDS = [
+    ("chat", "cobalt", "TCP Chat Server", ("Many clients, one thread.", "Runs on Mac, Linux, Windows."), ("select()", "TCP", "Winsock"), art_chat),
+    ("minishell", "green", "MiniShell", ("A Linux shell with pipes,", "signals and job control."), ("fork()", "pipe()", "exec()"), art_shell),
+    ("tftp", "amber", "TFTP Transfer", ("Client and server that move", "files in numbered packets."), ("UDP", "ACK", "Retry"), art_tftp),
+    ("steganography", "teal", "Steganography", ("Hides a secret text file", "inside a BMP image."), ("LSB", "BMP", "Bits"), art_steg),
+    ("search", "brick", "Inverted Search", ("Finds any word across files", "with a hash table index."), ("Hash table", "Lists"), art_search),
+    ("calculator", "rose", "APC Calculator", ("Exact maths on numbers too", "big for normal C types."), ("Linked lists", "Big int"), art_calc),
+    ("addressbook", "slate", "Address Book", ("Create, search, edit and", "sort contacts, saved to CSV."), ("Structs", "File I/O"), art_book),
+]
+
+
+def chips(x, y, tags):
+    b = ""
+    for s in tags:
+        w = len(s)*14.5 + 38
+        b += f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="#000" opacity=".26"/>' + t(x+w/2, y+30, s, 23, 600, anchor="middle")
+        x += w + 12
+    return b
+
+
+def card(c, wide=False):
+    _, hue, title, desc, tags, art = c
+    w, h = (1624 if wide else 800), 390
+    ax = w - 298
+    body, css = art()
+    b = candy("a", 12, 8, w-24, h-42, 44, hue)
+    b += f'<rect x="{ax}" y="57" width="250" height="250" rx="30" fill="#000" opacity=".24"/><rect x="{ax+1}" y="58" width="248" height="248" rx="29" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>'
+    b += f'<g transform="translate({ax} 57)">{body}</g>'
+    if wide:
+        b += t(60, 122, title, 62, 800) + t(60, 184, "A real chat server in C. One thread serves up to 30 people at once,", 32, 500) + t(60, 226, "with the same source code running on Mac, Linux and Windows.", 32, 500) + chips(60, 264, tags + ("Broadcast",))
+    else:
+        b += t(48, 112, title, 46, 800) + t(48, 172, desc[0], 29, 500) + t(48, 210, desc[1], 29, 500) + chips(48, 262, tags)
+    return svg(w, h, b, f"{title}: {desc[0]} {desc[1]}", css)
+
+
+# ---- banner ----
+TERM = [("$ whoami", "#fff"), ("kavya", "#8FE3B0"), ("$ ls projects", "#fff"), ("minishell     chat-server", "#8FE3B0"), ("tftp          steganography", "#8FE3B0"),
+        ("search        calculator", "#8FE3B0"), ("addressbook", "#8FE3B0"), ("$ gcc *.c -o future", "#fff")]
+
+
+def terminal(x, y, w, fs, lh):
+    h = 74 + lh*len(TERM) + 34
+    b = f'<rect x="{x+10}" y="{y+20}" width="{w-20}" height="{h}" rx="26" fill="#000" opacity=".35" filter="url(#soft)"/><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="26" fill="#0B1020"/>'
+    b += f'<path d="M{x} {y+54}V{y+26}a26 26 0 0 1 26-26H{x+w-26}a26 26 0 0 1 26 26V{y+54}z" fill="#1B2338"/><rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="24.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>'
+    b += "".join(f'<circle cx="{x+32+i*28}" cy="{y+27}" r="8.5" fill="{c}"/>' for i, c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")))
+    css = "@keyframes cb{0%,49%{opacity:1}50%,100%{opacity:0}}.cb{animation:cb 1.1s infinite}"
+    for i, (s, c) in enumerate(TERM):
+        a = 3 + i*5
+        css += f"@keyframes l{i}{{0%,{a}%{{opacity:0}}{a+1}%,96%{{opacity:1}}100%{{opacity:0}}}}.l{i}{{animation:l{i} 14s infinite}}"
+        b += t(x+30, y+74+lh*(i+.72), s, fs, 500, c, MONO, extra=f'class="l{i}"')
+    b += f'<rect class="cb" x="{x+30+len(TERM[-1][0])*fs*.602+8}" y="{y+74+lh*(len(TERM)-1)+lh*.72-fs*.82}" width="{fs*.55}" height="{fs}" rx="2" fill="#fff"/>'
+    return b, css, h
+
+
+def dots(w, h):
+    return ('<defs><pattern id="dt" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#fff"/></pattern>'
+            '<filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="16"/></filter></defs>'
+            f'<rect x="12" y="8" width="{w-24}" height="{h-42}" rx="52" fill="url(#dt)" opacity=".09"/>')
+
+
+def pill(x, y, s, fs):
+    w = len(s)*fs*.56 + 78
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{fs*2}" rx="{fs}" fill="#000" opacity=".22"/><rect x="{x+1}" y="{y+1}" width="{w-2}" height="{fs*2-2}" rx="{fs-1}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>'
+            f'<path d="M{x+24} {y+fs*.62}l{fs*.4} {fs*.38}l-{fs*.4} {fs*.38}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' + t(x+30+fs*.75, y+fs*1.35, s, fs, 600))
+
+
+def hero(hue, mobile=False):
+    label = "Kavya S Hugar, C and systems programming"
+    if mobile:
+        w, h = 800, 1010
+        tb, css, _ = terminal(48, 440, 704, 34, 46)
+        b = candy("h", 12, 8, w-24, h-42, 52, hue) + dots(w, h) + pill(56, 62, "C and systems programming", 31)
+        b += t(54, 222, "Kavya S Hugar", 88, 800, extra='letter-spacing="-2"')
+        b += t(56, 296, "Shells, sockets and search engines,", 36, 500) + t(56, 344, "built from scratch in C.", 36, 500) + tb
+    else:
+        w, h = 1624, 600
+        tb, css, _ = terminal(950, 62, 610, 29, 42)
+        b = candy("h", 12, 8, w-24, h-42, 52, hue) + dots(w, h) + pill(76, 112, "C and systems programming", 27)
+        b += t(74, 292, "Kavya S Hugar", 112, 800, extra='letter-spacing="-3"')
+        b += t(78, 372, "Shells, sockets and search engines,", 40, 500) + t(78, 424, "built from scratch in C.", 40, 500) + tb
+    return svg(w, h, b, label, css)
+
+
+STATS = [("7", "C projects", "rose"), ("5,700+", "lines of C", "teal"), ("30", "chat clients, 1 thread", "amber"), ("3", "chat app platforms", "cobalt")]
+
+
+def stats(mobile=False):
+    w, h = (800, 590) if mobile else (1624, 300)
+    b = ""
+    for i, (n, l, hue) in enumerate(STATS):
+        x, y = (12+(i % 2)*394, 8+(i//2)*290) if mobile else (12+i*403, 8)
+        cw = 382 if mobile else 391
+        b += candy(f"s{i}", x, y, cw, 250, 40, hue) + t(x+cw/2, y+134, n, 86, 800, anchor="middle") + t(x+cw/2, y+196, l, 31, 600, anchor="middle")
+    return svg(w, h, b, "7 C projects, 5,700+ lines of C, 30 chat clients on 1 thread, chat app runs on 3 platforms")
+
+
+KEYS = ["C", "Linux", "GCC", "Make", "Git", "TCP", "UDP", "Sockets", "Pipes", "Signals", "Processes", "Linked lists", "Hash tables", "File I/O"]
+
+
+def keys(mobile=False):
+    w = 800 if mobile else 1624
+    fs, kh, gap = 36, 96, 18
+    rows, row, cur = [], [], 0
+    for k in KEYS:
+        kw = max(110, len(k)*fs*.58 + 66)
+        if cur + kw > w - 40:
+            rows.append((row, cur-gap)); row, cur = [], 0
+        row.append((k, kw)); cur += kw + gap
+    rows.append((row, cur-gap))
+    b, css, n = "", "@keyframes kp{0%,88%,100%{transform:translateY(0)}93%{transform:translateY(8px)}}", 0
+    for r, (row, rw) in enumerate(rows):
+        x, y = (w-rw)/2, 10 + r*(kh+32)
+        for k, kw in row:
+            b += (f'<rect x="{x}" y="{y+12}" width="{kw}" height="{kh}" rx="22" fill="#8C97A8"/><g class="k{n}"><rect x="{x}" y="{y}" width="{kw}" height="{kh}" rx="22" fill="#F3F5F8"/>'
+                  f'<rect x="{x+1.5}" y="{y+1.5}" width="{kw-3}" height="{kh-3}" rx="20.5" fill="none" stroke="#C3CBD7" stroke-width="3"/><rect x="{x+16}" y="{y+8}" width="{kw-32}" height="7" rx="3.5" fill="#fff"/>'
+                  + t(x+kw/2, y+61, k, fs, 700, "#142850", anchor="middle") + "</g>")
+            css += f".k{n}{{animation:kp 7s infinite ease-in-out;animation-delay:{n*.5}s}}"
+            x += kw + gap; n += 1
+    return svg(w, 10 + len(rows)*(kh+32), b, "Toolbox: " + ", ".join(KEYS), css)
+
+
+if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
+    files = {"hero-light": hero("cobalt"), "hero-dark": hero("navy"), "hero-light-mobile": hero("cobalt", True), "hero-dark-mobile": hero("navy", True),
+             "stats": stats(), "stats-mobile": stats(True), "toolbox": keys(), "toolbox-mobile": keys(True), "card-chat-wide": card(CARDS[0], True)}
+    files.update({f"card-{c[0]}": card(c) for c in CARDS})
+    for n, s in files.items():
+        open(os.path.join(OUT, n + ".svg"), "w", encoding="utf-8").write(s)
+    print(len(files), "files,", sum(map(len, files.values()))//1024, "KB")
