@@ -1,9 +1,17 @@
 """Draws the SVG artwork used by the profile README. Run: python3 tools/make_profile.py"""
 import os
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTCollection, TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+# Letters are drawn as shapes, so the page looks the same on every device.
+# Text: Avenir Next (ships with macOS). Terminal: JetBrains Mono, set MONO_TTF to a local copy.
+AVENIR = "/System/Library/Fonts/Avenir Next.ttc"
+MONO_TTF = os.environ.get("MONO_TTF", "JetBrainsMono.ttf")
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets")
-SANS = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
-MONO = "ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace"
+SANS, MONO = "sans", "mono"
 # name: (base, light reflection, deep edge), one colour family each
 HUES = {
     "cobalt": ("#1D4ED8", "#5B86F5", "#12338F"),
@@ -13,15 +21,59 @@ HUES = {
     "green":  ("#1F7A3D", "#55B877", "#0F4A22"),
     "brick":  ("#B93C10", "#EC7E55", "#742206"),
     "slate":  ("#3A4A60", "#7B8DA6", "#1E2938"),
-    "navy":   ("#13254F", "#3A568F", "#0A1530"),
 }
 CALM = "@media (prefers-reduced-motion:reduce){*{animation:none!important}}"
 
 
-def t(x, y, s, size, weight=400, fill="#fff", font=SANS, anchor="start", extra=""):
-    s = s.replace("&", "&amp;").replace("<", "&lt;")
-    return (f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" font-weight="{weight}" '
-            f'fill="{fill}" text-anchor="{anchor}" xml:space="preserve" {extra}>{s}</text>')
+class Face:
+    def __init__(self, font):
+        self.f, self.gs, self.cmap = font, font.getGlyphSet(), font.getBestCmap()
+        self.upm = font["head"].unitsPerEm
+        self.kern = font["kern"].kernTables[0].kernTable if "kern" in font and hasattr(font["kern"].kernTables[0], "kernTable") else {}
+
+    def run(self, s):
+        x, prev, out = 0, None, []
+        for ch in s:
+            g = self.cmap[ord(ch)]
+            x += self.kern.get((prev, g), 0)
+            out.append((g, x))
+            x += self.gs[g].width
+            prev = g
+        return out, x
+
+
+_faces = {}
+
+
+def face(font, weight):
+    if font == MONO:
+        key = (MONO, 500 if weight < 600 else 700)
+        if key not in _faces:
+            _faces[key] = Face(instantiateVariableFont(TTFont(MONO_TTF), {"wght": key[1]}))
+    else:
+        name = {400: "Regular", 500: "Medium", 600: "Demi Bold", 700: "Bold", 800: "Heavy"}[weight]
+        key = (SANS, name)
+        if key not in _faces:
+            _faces[key] = Face(next(f for f in TTCollection(AVENIR).fonts if f["name"].getDebugName(4) == "Avenir Next " + name))
+    return _faces[key]
+
+
+def width(s, size, weight=400, font=SANS):
+    f = face(font, weight)
+    return f.run(s)[1]*size/f.upm
+
+
+def t(x, y, s, size, weight=400, fill="#fff", font=SANS, anchor="start", extra="", room=None):
+    """Draw text. With room set, the size shrinks until the text fits that width."""
+    if room:
+        size = min(size, size*room/width(s, size, weight, font))
+    f = face(font, weight)
+    k = size/f.upm
+    x -= {"start": 0, "middle": .5, "end": 1}[anchor]*width(s, size, weight, font)
+    pen = SVGPathPen(f.gs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
+    for g, gx in f.run(s)[0]:
+        f.gs[g].draw(TransformPen(pen, (k, 0, 0, -k, x+gx*k, y)))
+    return f'<path d="{pen.getCommands()}" fill="{fill}" {extra}/>'
 
 
 def svg(w, h, body, label, css=""):
@@ -40,8 +92,7 @@ def candy(i, x, y, w, h, r, hue):
 <filter id="sh{i}" x="-10%" y="-10%" width="120%" height="135%"><feGaussianBlur stdDeviation="11"/></filter></defs>
 <rect x="{x+12}" y="{y+18}" width="{w-24}" height="{h-6}" rx="{r}" fill="{deep}" opacity=".5" filter="url(#sh{i})"/>
 <rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{base}"/>
-<g clip-path="url(#cp{i})"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#hl{i})"/><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#dp{i})"/>
-<path d="M{x} {y}H{x+w}V{y+h*.10}Q{x+w*.45} {y+h*.12} {x} {y+h*.34}Z" fill="#fff" opacity=".10"/></g>
+<g clip-path="url(#cp{i})"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#hl{i})"/><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="url(#dp{i})"/></g>
 <rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="{r-1.5}" fill="none" stroke="url(#ed{i})" stroke-width="3"/>'''
 
 
@@ -126,8 +177,8 @@ CARDS = [
 def chips(x, y, tags):
     b = ""
     for s in tags:
-        w = len(s)*14.5 + 38
-        b += f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="#000" opacity=".26"/>' + t(x+w/2, y+30, s, 23, 600, anchor="middle")
+        w = width(s, 24, 600) + 40
+        b += f'<rect x="{x}" y="{y}" width="{w}" height="44" rx="22" fill="#000" opacity=".26"/>' + t(x+w/2, y+30.5, s, 24, 600, anchor="middle")
         x += w + 12
     return b
 
@@ -141,9 +192,9 @@ def card(c, wide=False):
     b += f'<rect x="{ax}" y="57" width="250" height="250" rx="30" fill="#000" opacity=".24"/><rect x="{ax+1}" y="58" width="248" height="248" rx="29" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="2"/>'
     b += f'<g transform="translate({ax} 57)">{body}</g>'
     if wide:
-        b += t(60, 122, title, 62, 800) + t(60, 184, "A real chat server in C. One thread serves up to 30 people at once,", 32, 500) + t(60, 226, "with the same source code running on Mac, Linux and Windows.", 32, 500) + chips(60, 264, tags + ("Broadcast",))
+        b += t(60, 122, title, 66, 800) + t(60, 184, "A real chat server in C. One thread serves up to 30 people at once,", 35, 500) + t(60, 229, "with the same source code running on Mac, Linux and Windows.", 35, 500) + chips(60, 264, tags + ("Broadcast",))
     else:
-        b += t(48, 112, title, 46, 800) + t(48, 172, desc[0], 29, 500) + t(48, 210, desc[1], 29, 500) + chips(48, 262, tags)
+        b += t(48, 114, title, 50, 800, room=424) + t(48, 172, desc[0], 31, 500, room=424) + t(48, 212, desc[1], 31, 500, room=424) + chips(48, 262, tags)
     return svg(w, h, b, f"{title}: {desc[0]} {desc[1]}", css)
 
 
@@ -157,41 +208,42 @@ def terminal(x, y, w, fs, lh):
     b = f'<rect x="{x+10}" y="{y+20}" width="{w-20}" height="{h}" rx="26" fill="#000" opacity=".35" filter="url(#soft)"/><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="26" fill="#0B1020"/>'
     b += f'<path d="M{x} {y+54}V{y+26}a26 26 0 0 1 26-26H{x+w-26}a26 26 0 0 1 26 26V{y+54}z" fill="#1B2338"/><rect x="{x+1.5}" y="{y+1.5}" width="{w-3}" height="{h-3}" rx="24.5" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>'
     b += "".join(f'<circle cx="{x+32+i*28}" cy="{y+27}" r="8.5" fill="{c}"/>' for i, c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")))
-    css = "@keyframes cb{0%,49%{opacity:1}50%,100%{opacity:0}}.cb{animation:cb 1.1s infinite}"
+    css, steps = "@keyframes cb{0%,49%{opacity:1}50%,100%{opacity:0}}.cb{animation:cb 1.1s infinite}", []
+    cx, cy = x+30, y+74+lh*.72-fs*.82
     for i, (s, c) in enumerate(TERM):
         a = 3 + i*5
-        css += f"@keyframes l{i}{{0%,{a}%{{opacity:0}}{a+1}%,96%{{opacity:1}}100%{{opacity:0}}}}.l{i}{{animation:l{i} 14s infinite}}"
+        css += f"@keyframes l{i}{{0%,{a}%{{opacity:0}}{a+.5}%,97%{{opacity:1}}100%{{opacity:0}}}}.l{i}{{animation:l{i} 14s infinite}}"
         b += t(x+30, y+74+lh*(i+.72), s, fs, 500, c, MONO, extra=f'class="l{i}"')
-    b += f'<rect class="cb" x="{x+30+len(TERM[-1][0])*fs*.602+8}" y="{y+74+lh*(len(TERM)-1)+lh*.72-fs*.82}" width="{fs*.55}" height="{fs}" rx="2" fill="#fff"/>'
+        steps.append((a, width(s, fs, 500, MONO)+6, lh*i))
+    ex, ey = steps[-1][1:]
+    css += f"@keyframes mv{{0%{{transform:translate({-ex:.1f}px,{-ey:.1f}px)}}"
+    css += "".join("%d%%{transform:translate(%.1fpx,%.1fpx)}" % (a, w2-ex, h2-ey) for a, w2, h2 in steps) + "}.mv{animation:mv 14s infinite step-end}"
+    b += f'<g class="mv"><rect class="cb" x="{cx+ex:.1f}" y="{cy+ey:.1f}" width="{fs*.55:.1f}" height="{fs}" rx="2" fill="#fff"/></g>'
     return b, css, h
 
 
-def dots(w, h):
-    return ('<defs><pattern id="dt" width="32" height="32" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="2" fill="#fff"/></pattern>'
-            '<filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="16"/></filter></defs>'
-            f'<rect x="12" y="8" width="{w-24}" height="{h-42}" rx="52" fill="url(#dt)" opacity=".09"/>')
+INK, GREY, BLUE = "#101B3B", "#4A566E", "#1D4ED8"
 
 
-def pill(x, y, s, fs):
-    w = len(s)*fs*.56 + 78
-    return (f'<rect x="{x}" y="{y}" width="{w}" height="{fs*2}" rx="{fs}" fill="#000" opacity=".22"/><rect x="{x+1}" y="{y+1}" width="{w-2}" height="{fs*2-2}" rx="{fs-1}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/>'
-            f'<path d="M{x+24} {y+fs*.62}l{fs*.4} {fs*.38}l-{fs*.4} {fs*.38}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>' + t(x+30+fs*.75, y+fs*1.35, s, fs, 600))
+def paper(w, h):
+    """Plain white card with a thin edge and a soft shadow."""
+    return ('<defs><filter id="soft" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur stdDeviation="16"/></filter></defs>'
+            f'<rect x="30" y="28" width="{w-60}" height="{h-52}" rx="50" fill="#101B3B" opacity=".2" filter="url(#soft)"/>'
+            f'<rect x="13" y="9" width="{w-26}" height="{h-44}" rx="51" fill="#fff" stroke="#D5DCE7" stroke-width="2"/>')
 
 
-def hero(hue, mobile=False):
-    label = "Kavya S Hugar, C and systems programming"
+def hero(mobile=False):
+    label = "Kavya S Hugar. Shells, sockets and search engines, built from scratch in C."
     if mobile:
-        w, h = 800, 1010
-        tb, css, _ = terminal(48, 440, 704, 34, 46)
-        b = candy("h", 12, 8, w-24, h-42, 52, hue) + dots(w, h) + pill(56, 62, "C and systems programming", 31)
-        b += t(54, 222, "Kavya S Hugar", 88, 800, extra='letter-spacing="-2"')
-        b += t(56, 296, "Shells, sockets and search engines,", 36, 500) + t(56, 344, "built from scratch in C.", 36, 500) + tb
+        w, h = 800, 930
+        tb, css, _ = terminal(48, 356, 704, 34, 46)
+        b = paper(w, h) + t(54, 150, "Kavya S Hugar", 104, 700, INK, room=690)
+        b += t(58, 226, "Shells, sockets and search engines,", 41, 500, GREY, room=690) + t(58, 280, "built from scratch in C.", 41, 700, BLUE, room=690) + tb
     else:
         w, h = 1624, 600
-        tb, css, _ = terminal(950, 62, 610, 29, 42)
-        b = candy("h", 12, 8, w-24, h-42, 52, hue) + dots(w, h) + pill(76, 112, "C and systems programming", 27)
-        b += t(74, 292, "Kavya S Hugar", 112, 800, extra='letter-spacing="-3"')
-        b += t(78, 372, "Shells, sockets and search engines,", 40, 500) + t(78, 424, "built from scratch in C.", 40, 500) + tb
+        tb, css, _ = terminal(958, 56, 602, 29, 42)
+        b = paper(w, h) + t(78, 262, "Kavya S Hugar", 124, 700, INK, room=810)
+        b += t(83, 356, "Shells, sockets and search engines,", 45, 500, GREY, room=810) + t(83, 418, "built from scratch in C.", 45, 700, BLUE, room=810) + tb
     return svg(w, h, b, label, css)
 
 
@@ -204,7 +256,7 @@ def stats(mobile=False):
     for i, (n, l, hue) in enumerate(STATS):
         x, y = (12+(i % 2)*394, 8+(i//2)*290) if mobile else (12+i*403, 8)
         cw = 382 if mobile else 391
-        b += candy(f"s{i}", x, y, cw, 250, 40, hue) + t(x+cw/2, y+134, n, 86, 800, anchor="middle") + t(x+cw/2, y+196, l, 31, 600, anchor="middle")
+        b += candy(f"s{i}", x, y, cw, 250, 40, hue) + t(x+cw/2, y+134, n, 92, 800, anchor="middle", room=cw-84) + t(x+cw/2, y+196, l, 33, 600, anchor="middle", room=cw-56)
     return svg(w, h, b, "7 C projects, 5,700+ lines of C, 30 chat clients on 1 thread, chat app runs on 3 platforms")
 
 
@@ -216,7 +268,7 @@ def keys(mobile=False):
     fs, kh, gap = 36, 96, 18
     rows, row, cur = [], [], 0
     for k in KEYS:
-        kw = max(110, len(k)*fs*.58 + 66)
+        kw = max(110, width(k, fs, 700) + 66)
         if cur + kw > w - 40:
             rows.append((row, cur-gap)); row, cur = [], 0
         row.append((k, kw)); cur += kw + gap
@@ -235,7 +287,7 @@ def keys(mobile=False):
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
-    files = {"hero-light": hero("cobalt"), "hero-dark": hero("navy"), "hero-light-mobile": hero("cobalt", True), "hero-dark-mobile": hero("navy", True),
+    files = {"hero": hero(), "hero-mobile": hero(True),
              "stats": stats(), "stats-mobile": stats(True), "toolbox": keys(), "toolbox-mobile": keys(True), "card-chat-wide": card(CARDS[0], True)}
     files.update({f"card-{c[0]}": card(c) for c in CARDS})
     for n, s in files.items():

@@ -1,9 +1,7 @@
 <p align="center">
 <picture>
-  <source media="(prefers-color-scheme: dark) and (max-width: 640px)" srcset="assets/hero-dark-mobile.svg">
-  <source media="(max-width: 640px)" srcset="assets/hero-light-mobile.svg">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="100%" alt="Kavya S Hugar. C and systems programming. Shells, sockets and search engines, built from scratch in C.">
+  <source media="(max-width: 640px)" srcset="assets/hero-mobile.svg">
+  <img src="assets/hero.svg" width="100%" alt="Kavya S Hugar. Shells, sockets and search engines, built from scratch in C.">
 </picture>
 </p>
 
