@@ -1,4 +1,9 @@
-"""Draws the SVG artwork used by the profile README. Run: python3 tools/make_profile.py"""
+"""Draws the SVG artwork used by the profile README. Run: python3 tools/make_profile.py
+
+README.md loads the pictures through cdn.jsdelivr.net, pinned to a commit, because Safari
+stalls on raw.githubusercontent.com. After changing the artwork: commit and push it, then put
+the new commit id in the README picture links and push again.
+"""
 import os
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
